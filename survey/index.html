@@ -59,7 +59,12 @@ textarea { resize: vertical; min-height: 84px; }
 .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
 
 /* 사진 그리드 */
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+.cell { min-width: 0; }
+.memo { width: 100%; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 13px; background: #fff; outline: none; }
+.memo:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(40,112,255,.15); }
+.memo:not(:placeholder-shown) { border-color: #b9cdfb; background: var(--blue-50); }
+@supports (-webkit-touch-callout: none) { .memo { font-size: 16px; padding: 4px 7px; } }
 .ph { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 3px solid transparent; background: #dfe5ee; padding: 0; display: block; width: 100%; transition: transform .12s, border-color .12s; }
 .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ph .ph-empty { position: absolute; inset: 0; display: grid; place-items: center; color: #8a96a8; font-weight: 700; font-size: 15px; background: repeating-linear-gradient(45deg, #e7ecf3 0 10px, #dfe5ee 10px 20px); }
@@ -189,11 +194,11 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 
   <div class="hero">
     <div class="wrap">
       <h1>마음에 드는 사진에 <em>모두</em> 투표해 주세요</h1>
-      <p>가족 단톡방에 올라온 사진 9장 중에서 고르려고 합니다. 마음에 드는 사진은 몇 장이든 골라도 됩니다. 아래 코멘트 칸에는 "3번으로 하되 4구로 바꾼 버전" 같은 의견을 자유롭게 남겨 주세요.</p>
+      <p>초콜릿 패키지 후보 사진 9장 중에서 고르려고 합니다. 마음에 드는 사진은 몇 장이든 골라도 됩니다. 각 사진 아래 메모 칸에는 "이걸로 하되 4구로 바꾼 버전" 같은 의견을 짧게 남겨 주세요.</p>
       <ol class="steps">
         <li><b>STEP 1</b>이름(호칭)을 적어 주세요</li>
         <li><b>STEP 2</b>마음에 드는 사진을 모두 눌러 고르세요</li>
-        <li><b>STEP 3</b>의견이 있으면 코멘트를 남기고 제출하세요</li>
+        <li><b>STEP 3</b>사진 아래 메모 칸에 의견을 적고 제출하세요</li>
       </ol>
     </div>
   </div>
@@ -209,19 +214,11 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 
 
       <div class="card">
         <h2>사진 고르기</h2>
-        <p class="sub">사진을 누르면 선택되고, 다시 누르면 해제됩니다. 오른쪽 아래 버튼으로 크게 볼 수 있습니다.</p>
+        <p class="sub">사진을 누르면 선택되고, 다시 누르면 해제됩니다. 오른쪽 아래 버튼으로 크게 볼 수 있고, 사진 아래 칸에는 메모를 적을 수 있습니다(선택).</p>
         <div class="grid" id="grid"></div>
         <div class="sel-info"><span>선택한 사진 <b id="sel-count">0</b>장 <span id="sel-list"></span></span><button type="button" class="link" id="sel-clear">선택 해제</button></div>
       </div>
 
-      <div class="card">
-        <h2>코멘트 <span style="font-weight:500;color:var(--muted);font-size:14px">(선택)</span></h2>
-        <p class="sub">예: "5번이 제일 좋은데 4구로 바꾼 버전도 보고 싶어요", "1번은 밝기만 조금 올리면 좋겠어요"</p>
-        <label class="f" for="c-photo">어느 사진에 대한 의견인가요?</label>
-        <select id="c-photo"></select>
-        <label class="f" for="c-text" style="margin-top:12px">내용</label>
-        <textarea id="c-text" maxlength="500" placeholder="자유롭게 적어 주세요"></textarea>
-      </div>
 
       <div>
         <button type="button" class="btn" id="submit" disabled>투표 제출하기</button>
@@ -328,11 +325,14 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 
   // ── 투표 화면 ──
   const grid = $('#grid');
   grid.innerHTML = PHOTOS.map((p) => `
+    <div class="cell">
     <div class="ph" data-n="${p.n}" role="checkbox" aria-checked="false" tabindex="0" aria-label="${p.n}번 사진">
       <img src="${p.src}" alt="${p.n}번 사진" data-n="${p.n}">
       <span class="num">${p.n}</span>
       <span class="chk"><svg viewBox="0 0 16 16" fill="none" stroke="#000a14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
       <button type="button" class="zoom" data-zoom="${p.n}" aria-label="${p.n}번 사진 크게 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14M7 5v4M5 7h4"/></svg></button>
+    </div>
+    <input type="text" class="memo" data-memo="${p.n}" maxlength="200" placeholder="${p.n}번 메모" aria-label="${p.n}번 사진 메모">
     </div>`).join('');
 
   const nameEl = $('#name');
@@ -357,7 +357,6 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 
   nameEl.addEventListener('input', onName);
 
   const opts = (sel) => `<option value="0">사진 전체 / 일반 의견</option>` + PHOTOS.map((p) => `<option value="${p.n}">${p.n}번 사진</option>`).join('');
-  $('#c-photo').innerHTML = opts();
   $('#c2-photo').innerHTML = opts();
 
   function renderPicks() {
@@ -396,17 +395,16 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 
   $('#submit').addEventListener('click', async () => {
     const name = nameEl.value.trim();
     const list = [...picks].sort((a, b) => a - b);
-    const text = $('#c-text').value.trim();
+    const memos = [...grid.querySelectorAll('.memo')].map((el) => ({ photo: Number(el.dataset.memo), text: el.value.trim() })).filter((m) => m.text);
     const msg = $('#msg');
     msg.className = 'msg'; msg.textContent = '제출하는 중…';
     $('#submit').disabled = true;
     try {
       data = await call('POST', { type: 'vote', name, picks: list });
-      if (text) data = await call('POST', { type: 'comment', name, photo: Number($('#c-photo').value), text, cid: store.cid });
+      for (const m of memos) data = await call('POST', { type: 'comment', name, photo: m.photo, text: m.text, cid: store.cid });
       Object.assign(store, { name, picks: list, voted: Date.now() });
       save();
-      $('#c-text').value = '';
-      $('#c-photo').value = '0';
+      grid.querySelectorAll('.memo').forEach((el) => { el.value = ''; });
       msg.textContent = '';
       show('result');
       window.scrollTo({ top: 0 });
@@ -446,10 +444,11 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 
     $('#rank').innerHTML = ranked.map((r, i) => {
       if (r.c !== prev) { pos = i + 1; prev = r.c; }
       const pct = people ? Math.round(r.c / people * 100) : 0;
+      let mc;
       return `<li>
         <span class="pos">${r.c ? pos : '–'}</span>
         <button type="button" class="th" data-zoom="${r.n}" aria-label="${r.n}번 사진 크게 보기">${thumb(r)}</button>
-        <div><div class="bar-l"><span>${r.n}번 사진</span><span>${esc(r.voters.join(', '))}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+        <div><div class="bar-l"><span>${r.n}번 사진${(mc = data.comments.filter((c) => c.photo === r.n).length) ? ` <small style="color:var(--blue);font-weight:600">· 메모 ${mc}</small>` : ''}</span><span>${esc(r.voters.join(', '))}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
         <span class="cnt">${r.c}<small>표</small></span>
       </li>`;
     }).join('');

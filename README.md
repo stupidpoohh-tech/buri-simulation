@@ -55,6 +55,7 @@
 ## 가족 사진 투표 (`/survey`)
 
 - 화면: `survey/index.html` (투표하기 / 결과 보기 두 탭, `#result`로 결과 화면 바로 열기)
-- 사진: `survey/img/1.jpg` ~ `survey/img/9.jpg`. 파일이 없으면 번호 자리표시가 나옵니다.
+- 사진: `survey/img/1.jpg` ~ `survey/img/9.jpg` (업로드한 KakaoTalk 이미지를 파일명 순서대로 옮김). 파일이 없으면 번호 자리표시가 나옵니다.
+- 각 사진 아래 메모 칸에 적은 내용은 제출할 때 해당 사진 번호의 코멘트로 저장됩니다.
 - 여러 장 선택 가능, 같은 이름으로 다시 제출하면 이전 선택을 덮어씁니다. 코멘트는 사진 번호(또는 전체)를 골라 여러 번 남길 수 있고, 남긴 기기에서만 삭제할 수 있습니다.
 - 저장: `functions/api/survey.js` (Cloudflare Pages Functions + D1 `DB` 바인딩, `survey_votes`·`survey_comments` 테이블). 링크를 아는 사람은 누구나 투표·조회할 수 있습니다.
